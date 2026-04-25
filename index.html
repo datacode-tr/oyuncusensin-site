@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Oyuncu Sensin - Bilgilendirme Platformu</title>
+<script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-firestore-compat.js"></script>
+<style>
+body {font-family: Arial; margin:0; background:#f4f4f4;}
+header {background:#111; color:#fff; padding:20px; text-align:center;}
+nav {background:#222; padding:10px; text-align:center;}
+nav a {color:#fff; margin:0 10px; text-decoration:none;}
+section {background:#fff; margin:20px; padding:20px; border-radius:10px;}
+textarea, input {width:100%; padding:10px; margin-top:10px;}
+button {padding:10px; background:#007bff; color:#fff; border:none; margin-top:10px; cursor:pointer;}
+.post {border-bottom:1px solid #ddd; padding:10px 0;}
+</style>
+</head>
+<body>
+
+<header>
+<h1>Oyuncu Sensin</h1>
+<p>Bilgilendirme, Deneyim Paylaşımı ve Hak Arama Platformu</p>
+</header>
+
+<nav>
+<a href="#bilgi">Bilgilendirme</a>
+<a href="#forum">Forum</a>
+<a href="#dilekce">Dilekçe Oluştur</a>
+</nav>
+
+<section id="bilgi">
+<h2>Oyunculuk Kursları Hakkında Bilmeniz Gerekenler</h2>
+<p>Oyunculuk eğitimi ve ajans sözleşmeleri imzalamadan önce dikkatli olun. Hizmet başlamadan ödeme yapmanız durumunda haklarınızı araştırın.</p>
+<ul>
+<li>Sözleşmeyi okumadan imzalamayın</li>
+<li>Acele karar vermeyin</li>
+<li>Cayma hakkınızı öğrenin</li>
+</ul>
+</section>
+
+<section id="forum">
+<h2>Deneyim Paylaşımı</h2>
+<div id="posts"></div>
+
+<input id="name" placeholder="Ad (isteğe bağlı)">
+<textarea id="message" placeholder="Deneyiminizi yazın"></textarea>
+<button onclick="addPost()">Paylaş</button>
+</section>
+
+<section id="dilekce">
+<h2>Dilekçe Oluşturucu</h2>
+<input id="ad" placeholder="Ad Soyad">
+<input id="tutar" placeholder="Ödenen Tutar">
+<textarea id="olay" placeholder="Olayı kısaca yazın"></textarea>
+<button onclick="generate()">Dilekçe Oluştur</button>
+<pre id="output"></pre>
+</section>
+
+<script>
+// Firebase config (sen dolduracaksın)
+const firebaseConfig = {
+  apiKey: "YOUR_API_KEY",
+  authDomain: "YOUR_DOMAIN",
+  projectId: "YOUR_PROJECT_ID"
+};
+firebase.initializeApp(firebaseConfig);
+const db = firebase.firestore();
+
+function addPost(){
+  const name = document.getElementById('name').value || "Anonim";
+  const message = document.getElementById('message').value;
+
+  if(message.length < 10){ alert("Daha detaylı yazın"); return; }
+
+  db.collection("posts").add({ name, message, date: new Date() });
+}
+
+function loadPosts(){
+  db.collection("posts").orderBy("date","desc").onSnapshot(snapshot=>{
+    const postsDiv = document.getElementById("posts");
+    postsDiv.innerHTML="";
+    snapshot.forEach(doc=>{
+      const p = doc.data();
+      postsDiv.innerHTML += `<div class='post'><b>${p.name}</b><p>${p.message}</p></div>`;
+    });
+  });
+}
+loadPosts();
+
+function generate(){
+  const ad = document.getElementById('ad').value;
+  const tutar = document.getElementById('tutar').value;
+  const olay = document.getElementById('olay').value;
+
+  const text = `Sayın Yetkili,\n\n${olay}\n\nBu kapsamda ${tutar} TL'nin tarafıma iadesini talep ediyorum.\n\nAd Soyad: ${ad}`;
+  document.getElementById('output').innerText = text;
+}
+</script>
+
+<section>
+<h2>Hukuki Uyarı</h2>
+<p>Bu site bilgilendirme amaçlıdır. Kullanıcı paylaşımları kişisel görüş olup doğruluğu garanti edilmez.</p>
+</section>
+
+</body>
+</html>
